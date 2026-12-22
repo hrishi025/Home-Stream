@@ -15,8 +15,8 @@
     </a>
   </p>
   <p>
-    <a href="https://github.com/hrishi025/Home-Stream/releases/latest">
-      <img src="https://img.shields.io/badge/Download-latest%20release-23345A?style=for-the-badge&logo=android&logoColor=white" alt="Download latest release">
+    <a href="https://github.com/hrishi025/Home-Stream/releases">
+      <img src="https://img.shields.io/badge/Download-HomeStream%20APKs-23345A?style=for-the-badge&logo=android&logoColor=white" alt="Download HomeStream APKs">
     </a>
     <a href="https://buymeacoffee.com/hrishi025">
       <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20HomeStream-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy me a coffee">
@@ -77,8 +77,10 @@ uploads APKs as a workflow artifact:
 2. Download the **HomeStream-apks** artifact.
 3. Extract and install `HomeStream-debug.apk` for an easy-to-install build.
 
-The workflow also produces a release APK. It is **unsigned by default**. To
-publish a signed APK, configure all four repository Actions secrets:
+The workflow also produces a release APK. It is **unsigned by default**. Until
+signing is configured, a version tag creates a clearly marked pre-release with
+both the installable debug APK and unsigned release APK. To publish a signed
+release, configure all four repository Actions secrets:
 
 | Secret | Value |
 | --- | --- |
@@ -87,9 +89,9 @@ publish a signed APK, configure all four repository Actions secrets:
 | `ANDROID_KEY_ALIAS` | Signing key alias |
 | `ANDROID_KEY_PASSWORD` | Signing key password |
 
-After signing secrets are configured, pushing a tag such as `v1.0.0` builds the
-APKs and creates a GitHub Release with the files attached. Keep the keystore and
-passwords private; never commit them.
+After signing secrets are configured, pushing a tag such as `v1.0.1` builds
+the APKs and creates a standard GitHub Release with the files attached. Keep
+the keystore and passwords private; never commit them.
 
 ## Build from source
 
