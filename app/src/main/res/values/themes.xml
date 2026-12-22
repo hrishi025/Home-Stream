@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.HomeStream" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/homestream_background</item>
+        <item name="android:colorAccent">@color/homestream_accent</item>
+        <item name="android:statusBarColor">@color/homestream_background</item>
+        <item name="android:navigationBarColor">@color/homestream_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

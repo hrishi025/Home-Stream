@@ -1,0 +1,154 @@
+<div align="center">
+  <img src="docs/assets/homestream-logo.svg" alt="HomeStream house, play and Wi-Fi logo" width="112">
+  <h1>HomeStream</h1>
+  <p><strong>Your media. Your Wi-Fi. Your big screen.</strong><br>
+    A small, lightweight DLNA media server for Android.</p>
+  <p>
+    <a href="https://github.com/hrishi025/Home-Stream/actions/workflows/android.yml">
+      <img src="https://github.com/hrishi025/Home-Stream/actions/workflows/android.yml/badge.svg?branch=main" alt="Android build">
+    </a>
+    <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0 and newer">
+    <img src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white" alt="Java 17">
+    <img src="https://img.shields.io/badge/UPnP-DLNA-315A8A" alt="UPnP and DLNA">
+    <a href="https://github.com/hrishi025/Home-Stream/stargazers">
+      <img src="https://img.shields.io/github/stars/hrishi025/Home-Stream?style=social" alt="GitHub stars">
+    </a>
+  </p>
+  <p>
+    <a href="https://github.com/hrishi025/Home-Stream/releases/latest">
+      <img src="https://img.shields.io/badge/Download-latest%20release-23345A?style=for-the-badge&logo=android&logoColor=white" alt="Download latest release">
+    </a>
+    <a href="https://buymeacoffee.com/hrishi025">
+      <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20HomeStream-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy me a coffee">
+    </a>
+  </p>
+</div>
+
+<p align="center">
+  <a href="#app-preview">Preview</a> |
+  <a href="#features">Features</a> |
+  <a href="#download-and-install">Download</a> |
+  <a href="#build-from-source">Build</a> |
+  <a href="#privacy-and-network">Privacy</a> |
+  <a href="#support">Support</a>
+</p>
+
+HomeStream turns an Android phone into a local media server. Choose the folders
+you want to share, tap **Go live**, then browse to
+**VLC > Browse > Local network > UPnP** on your TV.
+
+No account, desktop server, or media-library scan is required to start
+streaming. HomeStream shares only the folders you select.
+
+<a id="app-preview"></a>
+## App preview
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="HomeStream home screen" width="30%">
+  <img src="docs/screenshots/activity.png" alt="HomeStream activity and session screen" width="30%">
+  <img src="docs/screenshots/settings.png" alt="HomeStream settings screen" width="30%">
+</p>
+
+<a id="features"></a>
+## Features
+
+- **One-tap streaming:** Start or stop the server from the Home screen.
+- **Folder-first library:** Grant access with Android's system folder picker;
+  use quick-add shortcuts for Movies, Music, Downloads, Camera and Pictures.
+- **TV discovery:** Advertises a UPnP/DLNA MediaServer on the local network.
+- **Direct streaming:** Serves selected media over HTTP with byte-range support
+  for seeking.
+- **Session activity:** See the live timer, data streamed, play count, recent
+  clients and the last or currently playing title.
+- **Auto-stop:** Set a 30-minute, 1-hour, 2-hour or 4-hour session limit.
+- **Background playback:** Runs as an Android foreground service with a
+  persistent notification, timer and Stop action.
+- **Custom TV name:** Choose the name VLC and other DLNA browsers display.
+- **Adaptive icon:** HomeStream advertises its own device artwork to compatible
+  players.
+
+## Download and install
+
+Open [Releases](https://github.com/hrishi025/Home-Stream/releases) to download a
+tagged build. Every push and pull request also runs the Android checks and
+uploads APKs as a workflow artifact:
+
+1. Open **Actions > Android** and choose a successful run.
+2. Download the **HomeStream-apks** artifact.
+3. Extract and install `HomeStream-debug.apk` for an easy-to-install build.
+
+The workflow also produces a release APK. It is **unsigned by default**. To
+publish a signed APK, configure all four repository Actions secrets:
+
+| Secret | Value |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | Base64-encoded signing keystore |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
+| `ANDROID_KEY_ALIAS` | Signing key alias |
+| `ANDROID_KEY_PASSWORD` | Signing key password |
+
+After signing secrets are configured, pushing a tag such as `v1.0.0` builds the
+APKs and creates a GitHub Release with the files attached. Keep the keystore and
+passwords private; never commit them.
+
+## Build from source
+
+### Requirements
+
+- JDK 17
+- Android SDK Platform 35
+
+Build, lint and run the available unit tests:
+
+```shell
+# Windows
+gradlew.bat lintDebug testDebugUnitTest assembleDebug assembleRelease
+
+# macOS / Linux
+./gradlew lintDebug testDebugUnitTest assembleDebug assembleRelease
+```
+
+Debug APK output:
+
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+Release output:
+
+```text
+app/build/outputs/apk/release/app-release-unsigned.apk
+```
+
+## Privacy and network
+
+- HomeStream has no account, analytics SDK or HomeStream-operated cloud
+  service. The media server is reachable by devices on the same local network
+  while it is running.
+- Any device on that network can browse the folders you selected. Stop the
+  server when you no longer want them shared.
+- Keep the phone and TV on the same Wi-Fi. Guest Wi-Fi or client isolation can
+  block device discovery.
+- Allow unrestricted battery use if Android pauses long-running playback in
+  the background.
+- Some TV and VLC versions ignore UPnP device artwork and may show a generic
+  icon even when the advertised HomeStream icon is available.
+
+<a id="support"></a>
+## Support
+
+If HomeStream is useful, a ⭐ or a coffee helps support its development:
+
+<p>
+  <a href="https://github.com/hrishi025/Home-Stream/stargazers">
+    <img src="https://img.shields.io/badge/Star%20HomeStream-181717?style=for-the-badge&logo=github&logoColor=white" alt="Star HomeStream on GitHub">
+  </a>
+  <a href="https://buymeacoffee.com/hrishi025">
+    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20HomeStream-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy me a coffee">
+  </a>
+</p>
+
+Found a bug or have an idea? [Open an issue](https://github.com/hrishi025/Home-Stream/issues).
+
+The UI font is Manrope, licensed under the SIL Open Font License 1.1. See
+[`Manrope-OFL.txt`](app/src/main/assets/fonts/Manrope-OFL.txt).

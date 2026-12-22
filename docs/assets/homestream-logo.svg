@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="title">
+  <title id="title">HomeStream house, play and Wi-Fi mark</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#26395f"/>
+      <stop offset=".56" stop-color="#151f38"/>
+      <stop offset="1" stop-color="#0a1124"/>
+    </linearGradient>
+    <linearGradient id="metal" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#cbd5e4"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffd278"/>
+      <stop offset="1" stop-color="#ff813d"/>
+    </linearGradient>
+    <radialGradient id="shine" cx=".25" cy=".12" r=".85">
+      <stop stop-color="#fff" stop-opacity=".17"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft-shadow" x="-.3" y="-.3" width="1.6" height="1.7">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#030711" flood-opacity=".3"/>
+    </filter>
+  </defs>
+  <rect width="108" height="108" rx="26" fill="url(#tile)"/>
+  <rect width="108" height="108" rx="26" fill="url(#shine)"/>
+  <g fill="none" stroke="#dce7f5" stroke-linecap="round" filter="url(#soft-shadow)">
+    <path d="M48.5 31.5a7.5 7.5 0 0 1 11 0" stroke-width="4.5"/>
+    <path d="M43.5 27.5a14.5 14.5 0 0 1 21 0" stroke-width="4.5" opacity=".72"/>
+  </g>
+  <g fill="none" stroke="url(#metal)" stroke-linecap="round" stroke-linejoin="round" filter="url(#soft-shadow)">
+    <path d="M31 55 54 38l23 17" stroke-width="6"/>
+    <path d="M37 53v18m34-18v18" stroke-width="5"/>
+  </g>
+  <path d="M34 68h14l4 4h22v4a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4z"
+        fill="url(#metal)" filter="url(#soft-shadow)"/>
+  <path d="m50 52.5 12 6.7-12 6.7z" fill="url(#amber)" stroke="#ffc861" stroke-width="1.2"
+        stroke-linejoin="round" filter="url(#soft-shadow)"/>
+</svg>

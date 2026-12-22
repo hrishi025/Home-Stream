@@ -1,0 +1,53 @@
+<resources>
+    <string name="app_name">HomeStream</string>
+    <string name="remove_folder">Remove %1$s</string>
+    <string name="orb_starting_title">Going live…</string>
+    <string name="orb_starting_detail">Opening your library on this Wi-Fi.</string>
+    <string name="orb_live_title">You’re live</string>
+    <string name="orb_live_detail">Open VLC on your TV and pick %1$s.</string>
+    <string name="orb_stopping_title">Stopping…</string>
+    <string name="orb_stopping_detail">Closing connections safely.</string>
+    <string name="orb_empty_title">Add a folder to begin</string>
+    <string name="orb_empty_detail">Choose what to share in Library, then tap the button.</string>
+    <string name="orb_off_title">Tap to go live</string>
+    <string name="orb_off_detail">Your TV will find HomeStream on this Wi-Fi.</string>
+    <string name="library_empty">Nothing shared yet</string>
+    <string name="library_locked">%1$s · locked while live</string>
+    <string name="library_summary">%1$s · %2$s</string>
+    <string name="scanning">Scanning…</string>
+    <string name="activity_live">Live session</string>
+    <string name="activity_last">Last session</string>
+    <string name="activity_idle">No sessions yet</string>
+    <string name="caption_live_for">LIVE FOR</string>
+    <string name="caption_last_session">LAST SESSION</string>
+    <string name="caption_last_live">LAST LIVE</string>
+    <string name="caption_uptime">UPTIME</string>
+    <string name="caption_now_playing">NOW PLAYING</string>
+    <string name="caption_last_played">LAST PLAYED</string>
+    <string name="activity_started">Started at %1$s · visible as %2$s</string>
+    <string name="activity_go_live">Tap the power button on Home to go live</string>
+    <string name="activity_auto_stop">Auto-stop in %1$s</string>
+    <string name="nothing_playing">Nothing played yet</string>
+    <string name="nothing_playing_detail">Start a video from VLC on your TV</string>
+    <string name="playing_on">On %1$s · started %2$s</string>
+    <string name="played_on">On %1$s · %2$s</string>
+    <string name="now_playing_on">Now playing on %1$s</string>
+    <string name="dash">–</string>
+    <string name="settings_app_detail">Allow background activity for HomeStream</string>
+    <string name="settings_about_title">HomeStream 1.0</string>
+    <string name="settings_about_detail">UPnP / DLNA media server · works with VLC</string>
+    <string name="settings_auto_stop_on">After %1$s</string>
+    <string name="settings_auto_stop_off">Never · runs until you stop it</string>
+    <string name="settings_battery_ok">Unrestricted · streams keep running</string>
+    <string name="settings_battery_fix">Restricted · tap to allow background</string>
+    <string name="settings_notifications_on">On · shows live timer and Stop</string>
+    <string name="settings_notifications_off">Off · tap to enable</string>
+    <plurals name="media_count">
+        <item quantity="one">%1$d media file</item>
+        <item quantity="other">%1$d media files</item>
+    </plurals>
+    <plurals name="folder_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+</resources>
