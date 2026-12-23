@@ -118,6 +118,8 @@ jobs:
               echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
               echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
             } >> "$GITHUB_ENV"
+          else
+            echo "No production signing key; release APK will use debug signing for an installable preview."
           fi
 
       - name: Lint, test, and build debug/release APKs
@@ -132,15 +134,16 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/HomeStream-debug.apk
-          release_apk="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
-          if [[ -z "$release_apk" ]]; then
-            echo "No release APK was produced." >&2
+          release_apk="app/build/outputs/apk/release/app-release.apk"
+          if [[ ! -f "$release_apk" ]]; then
+            echo "No signed release APK was produced." >&2
             exit 1
           fi
-          if [[ "$release_apk" == *-unsigned.apk ]]; then
-            cp "$release_apk" dist/HomeStream-release-unsigned.apk
-          else
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$release_apk"
+          if [[ -n "${ANDROID_KEYSTORE_PATH:-}" ]]; then
             cp "$release_apk" dist/HomeStream-release.apk
+          else
+            cp "$release_apk" dist/HomeStream-release-preview.apk
           fi
 
       - name: Upload APK artifacts
@@ -195,16 +198,16 @@ jobs:
           fi
 
           release_apk="$(find dist -maxdepth 1 -type f \
-            \( -name 'HomeStream-release.apk' -o -name 'HomeStream-release-unsigned.apk' \) \
+            \( -name 'HomeStream-release.apk' -o -name 'HomeStream-release-preview.apk' \) \
             -print -quit)"
           if [[ -z "$release_apk" ]]; then
             echo "::error::No release APK was downloaded."
             exit 1
           fi
 
-          if [[ "$release_apk" == *-unsigned.apk ]]; then
+          if [[ "$release_apk" == *-preview.apk ]]; then
             gh release create "$RELEASE_TAG" "$release_apk" --target "$GITHUB_SHA" \
-              --title "HomeStream $RELEASE_TAG (unsigned preview)" \
+              --title "HomeStream $RELEASE_TAG (debug-signed preview)" \
               --generate-notes --prerelease
           else
             gh release create "$RELEASE_TAG" "$release_apk" --target "$GITHUB_SHA" \

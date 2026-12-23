@@ -86,9 +86,12 @@ requests, manually dispatched runs, and pushes for an already-published version
 remain development builds only. Pushing a matching `v*` tag is also supported
 for manual release workflows.
 
-The release APK is **unsigned by default** and is published as an unsigned
-preview pre-release. To publish a signed production release, configure all four
-repository Actions secrets:
+Without production signing secrets, CI signs the release APK with its debug
+key and publishes it as an installable preview pre-release. This is suitable for
+fresh installs and testing, but the debug signing identity is not a stable
+production key, so updating between preview releases may require uninstalling
+the previous preview. To publish a signed production release with reliable
+in-place upgrades, configure all four repository Actions secrets:
 
 | Secret | Value |
 | --- | --- |
@@ -128,7 +131,7 @@ app/build/outputs/apk/debug/app-debug.apk
 Release output:
 
 ```text
-app/build/outputs/apk/release/app-release-unsigned.apk
+app/build/outputs/apk/release/app-release.apk
 ```
 
 ## Privacy and network
