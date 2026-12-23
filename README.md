@@ -70,17 +70,25 @@ streaming. HomeStream shares only the folders you select.
 ## Download and install
 
 Open [Releases](https://github.com/hrishi025/Home-Stream/releases) to download a
-tagged build. Every push and pull request also runs the Android checks and
-uploads APKs as a workflow artifact:
+production build. Every push and pull request also runs the Android checks and
+uploads development APKs as a workflow artifact:
 
 1. Open **Actions > Android** and choose a successful run.
-2. Download the **HomeStream-apks** artifact.
+2. Download the **HomeStream-dev-apks** artifact.
 3. Extract and install `HomeStream-debug.apk` for an easy-to-install build.
 
-The workflow also produces a release APK. It is **unsigned by default**. Until
-signing is configured, a version tag creates a clearly marked pre-release with
-both the installable debug APK and unsigned release APK. To publish a signed
-release, configure all four repository Actions secrets:
+To publish a production release, increment both `versionName` and `versionCode`
+in `app/build.gradle` (use `x.y.z` for `versionName`), then push the change to
+`main`. The workflow creates the version tag (for example, `v1.0.2`) and GitHub
+Release automatically; no manual tag or release creation is needed. It
+verifies that `versionCode` is greater than the most recent versioned tag. Pull
+requests, manually dispatched runs, and pushes for an already-published version
+remain development builds only. Pushing a matching `v*` tag is also supported
+for manual release workflows.
+
+The release APK is **unsigned by default** and is published as an unsigned
+preview pre-release. To publish a signed production release, configure all four
+repository Actions secrets:
 
 | Secret | Value |
 | --- | --- |
@@ -89,9 +97,10 @@ release, configure all four repository Actions secrets:
 | `ANDROID_KEY_ALIAS` | Signing key alias |
 | `ANDROID_KEY_PASSWORD` | Signing key password |
 
-After signing secrets are configured, pushing a tag such as `v1.0.1` builds
-the APKs and creates a standard GitHub Release with the files attached. Keep
-the keystore and passwords private; never commit them.
+After signing secrets are configured, the automatic versioned release is
+signed and published as a standard GitHub Release. Development artifacts
+continue to include both debug and release APKs for 30 days. Keep the keystore
+and passwords private; never commit them.
 
 ## Build from source
 
