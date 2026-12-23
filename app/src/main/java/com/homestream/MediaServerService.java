@@ -12,6 +12,7 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.SystemClock;
 
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -24,7 +25,9 @@ public class MediaServerService extends Service {
     static final String ACTION_START = "com.homestream.action.START";
     static final String ACTION_STOP = "com.homestream.action.STOP";
     static final String ACTION_STATUS = "com.homestream.action.STATUS";
+    static final String EXTRA_REQUESTED_AT = "com.homestream.extra.REQUESTED_AT";
 
+    private static final String TAG = "HomeStream";
     private static final String CHANNEL_ID = "homestream_server";
     private static final int NOTIFICATION_ID = 17;
     private static final long WAKE_LOCK_TIMEOUT_MS = TimeUnit.HOURS.toMillis(12);
@@ -47,17 +50,26 @@ public class MediaServerService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? ACTION_START : intent.getAction();
+        long callbackAt = SystemClock.elapsedRealtime();
+        long requestedAt = intent == null ? 0
+                : intent.getLongExtra(EXTRA_REQUESTED_AT, 0);
         if (ACTION_STOP.equals(action)) {
+            long stopRequestedAt = requestedAt > 0 ? requestedAt : callbackAt;
+            android.util.Log.d(TAG, "stop phase=service_dispatch durationMs="
+                    + (callbackAt - stopRequestedAt));
             publishStoppingStatus();
             if (foreground) {
                 enterForeground("Stopping HomeStream...");
             }
-            commands.execute(() -> stopServer(startId));
+            commands.execute(() -> stopServer(startId, stopRequestedAt));
             return START_NOT_STICKY;
         }
 
+        long startRequestedAt = requestedAt > 0 ? requestedAt : callbackAt;
+        android.util.Log.d(TAG, "start phase=service_dispatch durationMs="
+                + (callbackAt - startRequestedAt));
         enterForeground("Starting your media server...");
-        commands.execute(() -> startServer(startId));
+        commands.execute(() -> startServer(startId, startRequestedAt));
         return START_STICKY;
     }
 
@@ -79,8 +91,10 @@ public class MediaServerService extends Service {
         super.onDestroy();
     }
 
-    private void startServer(int startId) {
+    private void startServer(int startId, long requestedAt) {
+        long workStartedAt = SystemClock.elapsedRealtime();
         if (server != null && server.isRunning()) {
+            android.util.Log.i(TAG, "start skipped; server is already running");
             return;
         }
 
@@ -92,8 +106,15 @@ public class MediaServerService extends Service {
 
         DlnaServer newServer = new DlnaServer(getApplicationContext(), savedRoots);
         try {
+            long lockStartedAt = SystemClock.elapsedRealtime();
             acquireLocks();
+            android.util.Log.d(TAG, "start phase=acquire_locks durationMs="
+                    + (SystemClock.elapsedRealtime() - lockStartedAt));
+
+            long serverStartedAt = SystemClock.elapsedRealtime();
             newServer.start();
+            android.util.Log.d(TAG, "start phase=server_setup durationMs="
+                    + (SystemClock.elapsedRealtime() - serverStartedAt));
             server = newServer;
             AppPrefs.preferences(this).edit()
                     .putLong(AppPrefs.STARTED_AT, System.currentTimeMillis()).apply();
@@ -101,14 +122,26 @@ public class MediaServerService extends Service {
             publishStatus(true, newServer.getAddress(), newServer.getPort(),
                     "Your library is live.");
             enterForeground("Streaming to your TV 00b7 tap to open");
+            long readyAt = SystemClock.elapsedRealtime();
+            android.util.Log.i(TAG, "start ready workerQueueMs="
+                    + (workStartedAt - requestedAt)
+                    + " workerMs=" + (readyAt - workStartedAt)
+                    + " tapToReadyMs=" + (readyAt - requestedAt));
         } catch (Exception exception) {
             newServer.stop();
+            android.util.Log.i(TAG, "start failed workerMs="
+                    + (SystemClock.elapsedRealtime() - workStartedAt));
             finishWithError(startId, readableError(exception));
         }
     }
 
-    private void stopServer(int startId) {
+    private void stopServer(int startId, long requestedAt) {
+        long workStartedAt = SystemClock.elapsedRealtime();
         finishWithError(startId, "Stopped");
+        long stoppedAt = SystemClock.elapsedRealtime();
+        android.util.Log.i(TAG, "stop workerQueueMs=" + (workStartedAt - requestedAt)
+                + " workerMs=" + (stoppedAt - workStartedAt)
+                + " tapToStoppedMs=" + (stoppedAt - requestedAt));
     }
 
     private void scheduleAutoStop() {

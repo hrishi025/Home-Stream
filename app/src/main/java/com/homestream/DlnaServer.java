@@ -8,6 +8,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.SystemClock;
 import android.provider.DocumentsContract;
 import android.util.Base64;
 import android.util.Xml;
@@ -49,6 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -94,6 +96,7 @@ final class DlnaServer {
     private final List<Uri> treeUris = new ArrayList<>();
     private final ConcurrentMap<String, MediaObject> objects = new ConcurrentHashMap<>();
     private final ConcurrentMap<Integer, byte[]> iconCache = new ConcurrentHashMap<>();
+    private final Set<Socket> activeClients = ConcurrentHashMap.newKeySet();
     private final String uuid;
     private static final ThreadLocal<String> CLIENT = new ThreadLocal<>();
 
@@ -128,14 +131,21 @@ final class DlnaServer {
         if (running) {
             return;
         }
+        long startedAt = SystemClock.elapsedRealtime();
         ServerStats.reset();
 
+        long phaseStartedAt = SystemClock.elapsedRealtime();
         List<MediaObject> rootObjects = loadRootObjects();
+        android.util.Log.d(TAG, "start phase=load_roots durationMs="
+                + (SystemClock.elapsedRealtime() - phaseStartedAt));
         if (rootObjects.isEmpty()) {
             throw new IOException("No selected folders are accessible. Re-add a folder and try again.");
         }
 
+        phaseStartedAt = SystemClock.elapsedRealtime();
         NetworkRoute route = findNetworkRoute();
+        android.util.Log.d(TAG, "start phase=find_network durationMs="
+                + (SystemClock.elapsedRealtime() - phaseStartedAt));
         address = route.address.getHostAddress();
         networkInterface = route.networkInterface;
         for (MediaObject root : rootObjects) {
@@ -145,6 +155,7 @@ final class DlnaServer {
         ServerSocket httpListener = new ServerSocket();
         MulticastSocket multicast = null;
         try {
+            phaseStartedAt = SystemClock.elapsedRealtime();
             httpListener.setReuseAddress(true);
             httpListener.bind(new InetSocketAddress(0));
             port = httpListener.getLocalPort();
@@ -156,6 +167,8 @@ final class DlnaServer {
             multicast.setTimeToLive(2);
             multicast.joinGroup(new InetSocketAddress(
                     InetAddress.getByName(SSDP_GROUP), SSDP_PORT), networkInterface);
+            android.util.Log.d(TAG, "start phase=bind_and_join durationMs="
+                    + (SystemClock.elapsedRealtime() - phaseStartedAt));
 
             httpSocket = httpListener;
             ssdpSocket = multicast;
@@ -171,8 +184,13 @@ final class DlnaServer {
             ssdpThread.setDaemon(true);
             ssdpThread.start();
 
+            phaseStartedAt = SystemClock.elapsedRealtime();
             sendAlive();
             announcements.scheduleWithFixedDelay(this::sendAlive, 15, 15, TimeUnit.MINUTES);
+            android.util.Log.d(TAG, "start phase=advertise durationMs="
+                    + (SystemClock.elapsedRealtime() - phaseStartedAt));
+            android.util.Log.i(TAG, "start complete serverMs="
+                    + (SystemClock.elapsedRealtime() - startedAt));
         } catch (IOException | RuntimeException exception) {
             closeQuietly(httpListener);
             if (multicast != null) {
@@ -190,6 +208,7 @@ final class DlnaServer {
             return;
         }
 
+        long stoppedAt = SystemClock.elapsedRealtime();
         running = false;
         if (announcements != null) {
             announcements.shutdownNow();
@@ -197,8 +216,20 @@ final class DlnaServer {
         }
         closeQuietly(httpSocket);
         httpSocket = null;
+
+        long phaseStartedAt = SystemClock.elapsedRealtime();
+        for (Socket client : activeClients) {
+            closeQuietly(client);
+        }
+        activeClients.clear();
+        android.util.Log.d(TAG, "stop phase=close_clients durationMs="
+                + (SystemClock.elapsedRealtime() - phaseStartedAt));
+
         if (ssdpSocket != null) {
+            phaseStartedAt = SystemClock.elapsedRealtime();
             sendByebye();
+            android.util.Log.d(TAG, "stop phase=send_byebye durationMs="
+                    + (SystemClock.elapsedRealtime() - phaseStartedAt));
             ssdpSocket.close();
             ssdpSocket = null;
         }
@@ -208,6 +239,8 @@ final class DlnaServer {
         }
         objects.clear();
         port = 0;
+        android.util.Log.i(TAG, "stop complete serverMs="
+                + (SystemClock.elapsedRealtime() - stoppedAt));
     }
 
     boolean isRunning() {
@@ -464,7 +497,18 @@ final class DlnaServer {
                 client.setTcpNoDelay(true);
                 ExecutorService pool = clients;
                 if (pool != null) {
-                    pool.execute(() -> handleClient(client));
+                    activeClients.add(client);
+                    if (!running) {
+                        activeClients.remove(client);
+                        closeQuietly(client);
+                        continue;
+                    }
+                    try {
+                        pool.execute(() -> handleClient(client));
+                    } catch (RejectedExecutionException exception) {
+                        activeClients.remove(client);
+                        closeQuietly(client);
+                    }
                 } else {
                     closeQuietly(client);
                 }
@@ -520,6 +564,9 @@ final class DlnaServer {
             if (running) {
                 android.util.Log.w(TAG, "Request failed", exception);
             }
+        } finally {
+            activeClients.remove(client);
+            CLIENT.remove();
         }
     }
 

@@ -43,6 +43,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public class MainActivity extends Activity {
     static final int TAB_HOME = 0;
@@ -74,6 +75,8 @@ public class MainActivity extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Set<String> scanning = new HashSet<>();
+    private final Map<String, Future<?>> scanTasks = new HashMap<>();
+    private final Map<String, Object> scanTokens = new HashMap<>();
     private final View[] pages = new View[4];
     private final ImageView[] tabIcons = new ImageView[4];
     private final TextView[] tabLabels = new TextView[4];
@@ -265,6 +268,9 @@ public class MainActivity extends Activity {
         to.animate().alpha(1f).translationY(0f).setDuration(260)
                 .setInterpolator(new DecelerateInterpolator(2f)).start();
         updateBackHandling();
+        if (tab == TAB_LIBRARY) {
+            refreshAll();
+        }
     }
 
     private void updateBackHandling() {
@@ -309,8 +315,10 @@ public class MainActivity extends Activity {
         library.refresh();
         activity.refresh();
         settings.refresh();
-        for (String root : roots) {
-            scanFolder(root);
+        if (currentTab == TAB_LIBRARY) {
+            for (String root : roots) {
+                scanFolder(root);
+            }
         }
     }
 
@@ -350,7 +358,19 @@ public class MainActivity extends Activity {
             return;
         }
         if (running) {
-            startService(new Intent(this, MediaServerService.class).setAction(MediaServerService.ACTION_STOP));
+            long requestedAt = SystemClock.elapsedRealtime();
+            state = PowerOrbView.STOPPING;
+            locked = true;
+            message = "Stopping server...";
+            AppPrefs.preferences(this).edit()
+                    .putBoolean(AppPrefs.STOPPING, true)
+                    .putString(AppPrefs.MESSAGE, message)
+                    .apply();
+            home.refresh();
+            Intent stop = new Intent(this, MediaServerService.class)
+                    .setAction(MediaServerService.ACTION_STOP)
+                    .putExtra(MediaServerService.EXTRA_REQUESTED_AT, requestedAt);
+            startService(stop);
             return;
         }
         if (roots.isEmpty()) {
@@ -372,9 +392,20 @@ public class MainActivity extends Activity {
             return;
         }
         startRequestedAt = SystemClock.elapsedRealtime();
-        AppPrefs.preferences(this).edit().putString(AppPrefs.MESSAGE, MESSAGE_STARTING).apply();
-        refreshAll();
-        startForegroundService(new Intent(this, MediaServerService.class).setAction(MediaServerService.ACTION_START));
+        state = PowerOrbView.STARTING;
+        locked = true;
+        running = false;
+        message = MESSAGE_STARTING;
+        cancelFolderScans();
+        AppPrefs.preferences(this).edit()
+                .putBoolean(AppPrefs.STOPPING, false)
+                .putString(AppPrefs.MESSAGE, MESSAGE_STARTING)
+                .apply();
+        Intent start = new Intent(this, MediaServerService.class)
+                .setAction(MediaServerService.ACTION_START)
+                .putExtra(MediaServerService.EXTRA_REQUESTED_AT, startRequestedAt);
+        startForegroundService(start);
+        home.refresh();
     }
 
     @Override
@@ -451,10 +482,20 @@ public class MainActivity extends Activity {
             return;
         }
         Context appContext = getApplicationContext();
-        io.execute(() -> {
+        Object token = new Object();
+        scanTokens.put(root, token);
+        Future<?> task = io.submit(() -> {
             FolderScanner.Info info = FolderScanner.scan(appContext, root);
+            if (Thread.currentThread().isInterrupted()) {
+                return;
+            }
             main.post(() -> {
+                if (scanTokens.get(root) != token) {
+                    return;
+                }
                 scanning.remove(root);
+                scanTasks.remove(root);
+                scanTokens.remove(root);
                 if (isDestroyed() || !AppPrefs.roots(this).contains(root)) {
                     return;
                 }
@@ -463,6 +504,16 @@ public class MainActivity extends Activity {
                 home.refresh();
             });
         });
+        scanTasks.put(root, task);
+    }
+
+    private void cancelFolderScans() {
+        for (Future<?> task : scanTasks.values()) {
+            task.cancel(true);
+        }
+        scanTasks.clear();
+        scanTokens.clear();
+        scanning.clear();
     }
 
     void copyAddress() {
