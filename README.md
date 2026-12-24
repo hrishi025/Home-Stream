@@ -91,14 +91,15 @@ key and publishes it as an installable preview pre-release. This is suitable for
 fresh installs and testing, but the debug signing identity is not a stable
 production key, so updating between preview releases may require uninstalling
 the previous preview. To publish a signed production release with reliable
-in-place upgrades, configure all four repository Actions secrets:
+in-place upgrades, configure the HDWorks organization secrets (or repository
+secrets if not using an org):
 
 | Secret | Value |
 | --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | Base64-encoded signing keystore |
-| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
-| `ANDROID_KEY_ALIAS` | Signing key alias |
-| `ANDROID_KEY_PASSWORD` | Signing key password |
+| `HDWORKS_KEYSTORE_BASE64` | Base64-encoded signing keystore |
+| `HDWORKS_KEYSTORE_PASSWORD` | Keystore password |
+| `HDWORKS_KEY_ALIAS` | Signing key alias (e.g., `hdworks`) |
+| `HDWORKS_KEY_PASSWORD` | Signing key password |
 
 After signing secrets are configured, the automatic versioned release is
 signed and published as a standard GitHub Release. Development artifacts
@@ -123,7 +124,7 @@ Store publishing.
 5. Create a service account key in Google Cloud Console and download the JSON
    credentials file.
 6. Add the JSON credentials as a GitHub Actions secret:
-   - Secret name: `PLAY_SERVICE_ACCOUNT_JSON`
+   - Secret name: `HDWORKS_PLAY_SERVICE_ACCOUNT_JSON`
    - Value: the full contents of the JSON file
 
 ### Release tracks
@@ -133,7 +134,7 @@ the track (alpha, beta, or production), edit `app/build.gradle`:
 
 ```gradle
 play {
-    serviceAccountCredentials.set(file(System.getenv("PLAY_SERVICE_ACCOUNT_JSON")))
+    serviceAccountCredentials.set(file(System.getenv("PLAY_SERVICE_ACCOUNT_JSON") ?: "play-service-account.json"))
     track.set("internal")  // Change to "alpha", "beta", or "production"
     defaultToAppBundles.set(true)
 }

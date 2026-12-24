@@ -105,15 +105,15 @@ jobs:
 
       - name: Prepare optional release signing
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.HDWORKS_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.HDWORKS_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.HDWORKS_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.HDWORKS_KEY_PASSWORD }}
         run: |
           if [[ -n "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/homestream-release.jks"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/hdworks-release.jks"
             {
-              echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/homestream-release.jks"
+              echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/hdworks-release.jks"
               echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
               echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
               echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
@@ -122,9 +122,9 @@ jobs:
             echo "::warning::No production signing key; release APK will use debug signing for an installable preview."
 
       - name: Prepare Play Store service account credentials
-        if: secrets.PLAY_SERVICE_ACCOUNT_JSON != ''
+        if: secrets.HDWORKS_PLAY_SERVICE_ACCOUNT_JSON != ''
         env:
-          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.HDWORKS_PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play-service-account.json"
           echo "PLAY_SERVICE_ACCOUNT_JSON=$RUNNER_TEMP/play-service-account.json" >> "$GITHUB_ENV"
@@ -175,12 +175,12 @@ jobs:
           retention-days: 30
 
       - name: Publish to Google Play Console
-        if: secrets.PLAY_SERVICE_ACCOUNT_JSON != '' && needs.build.outputs.release_tag != ''
+        if: secrets.HDWORKS_PLAY_SERVICE_ACCOUNT_JSON != '' && needs.build.outputs.release_tag != ''
         env:
-          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.HDWORKS_PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           if [[ -z "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
-            echo "::error::Production signing key is required for Play Store publishing. Configure ANDROID_KEYSTORE_BASE64 and related secrets."
+            echo "::error::Production signing key is required for Play Store publishing. Configure HDWORKS_KEYSTORE_BASE64 and related secrets."
             exit 1
           fi
           printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play-service-account.json"
