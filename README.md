@@ -105,6 +105,48 @@ signed and published as a standard GitHub Release. Development artifacts
 continue to include both debug and release APKs for 30 days. Keep the keystore
 and passwords private; never commit them.
 
+## Google Play Store publishing
+
+To publish to Google Play Store, the workflow can automatically upload the
+Android App Bundle (AAB) to Play Console when a versioned release is created.
+
+### Play Console API setup
+
+1. Go to [Google Play Console](https://play.google.com/console) and open your app.
+2. Navigate to **Settings > API access**.
+3. Create a new service account or link an existing Google Cloud project.
+4. Grant the service account the **Release Manager** role.
+5. Create a service account key in Google Cloud Console and download the JSON
+   credentials file.
+6. Add the JSON credentials as a GitHub Actions secret:
+   - Secret name: `PLAY_SERVICE_ACCOUNT_JSON`
+   - Value: the full contents of the JSON file
+
+### Release tracks
+
+By default, the workflow publishes to the **internal testing** track. To change
+the track (alpha, beta, or production), edit `app/build.gradle`:
+
+```gradle
+play {
+    serviceAccountCredentials.set(file(System.getenv("PLAY_SERVICE_ACCOUNT_JSON")))
+    track.set("internal")  // Change to "alpha", "beta", or "production"
+    defaultToAppBundles.set(true)
+}
+```
+
+### Required Play Console metadata
+
+Before publishing, complete these in Play Console (cannot be automated):
+- App listing: title, description, screenshots, icon
+- Privacy policy URL (hosted externally)
+- Content rating questionnaire
+- Target audience and age groups
+- Pricing and distribution settings
+
+Once the service account secret is configured, each versioned release push to
+`main` will build and upload the AAB to the configured Play Console track.
+
 ## Build from source
 
 ### Requirements

@@ -24,6 +24,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.HomeStream"
         android:usesCleartextTraffic="true">
+
+        <!-- Privacy policy URL must be configured in Google Play Console -->
         <activity
             android:name=".MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"

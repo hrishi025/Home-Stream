@@ -122,11 +122,19 @@ jobs:
             echo "No production signing key; release APK will use debug signing for an installable preview."
           fi
 
+      - name: Prepare Play Store service account credentials
+        if: secrets.PLAY_SERVICE_ACCOUNT_JSON != ''
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play-service-account.json"
+          echo "PLAY_SERVICE_ACCOUNT_JSON=$RUNNER_TEMP/play-service-account.json" >> "$GITHUB_ENV"
+
       - name: Lint, test, and build debug/release APKs
         run: chmod +x ./gradlew
 
       - name: Run Android checks and build APKs
-        run: ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug assembleRelease
+        run: ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug assembleRelease bundleRelease
 
       - name: Stage APK artifacts
         shell: bash
@@ -146,6 +154,11 @@ jobs:
             cp "$release_apk" dist/HomeStream-release-preview.apk
           fi
 
+          release_aab="app/build/outputs/bundle/release/app-release.aab"
+          if [[ -f "$release_aab" ]]; then
+            cp "$release_aab" dist/HomeStream-release.aab
+          fi
+
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -153,6 +166,23 @@ jobs:
           path: dist/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: HomeStream-aab
+          path: dist/*.aab
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Publish to Google Play Console
+        if: secrets.PLAY_SERVICE_ACCOUNT_JSON != '' && needs.build.outputs.release_tag != ''
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play-service-account.json"
+          export PLAY_SERVICE_ACCOUNT_JSON="$RUNNER_TEMP/play-service-account.json"
+          ./gradlew --no-daemon publishBundle
 
   publish:
     name: Publish versioned release
