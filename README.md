@@ -124,7 +124,7 @@ Store publishing.
 5. Create a service account key in Google Cloud Console and download the JSON
    credentials file.
 6. Add the JSON credentials as a GitHub Actions secret:
-   - Secret name: `HDWORKS_PLAY_SERVICE_ACCOUNT_JSON`
+   - Secret name: `HDWORKS_PLAY_SERVICE_ACCOUNT_JSON` (shared across all HDWorks apps)
    - Value: the full contents of the JSON file
 
 ### Release tracks
