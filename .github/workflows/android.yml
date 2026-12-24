@@ -119,8 +119,7 @@ jobs:
               echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
             } >> "$GITHUB_ENV"
           else
-            echo "No production signing key; release APK will use debug signing for an installable preview."
-          fi
+            echo "::warning::No production signing key; release APK will use debug signing for an installable preview."
 
       - name: Prepare Play Store service account credentials
         if: secrets.PLAY_SERVICE_ACCOUNT_JSON != ''
@@ -180,6 +179,10 @@ jobs:
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
+          if [[ -z "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
+            echo "::error::Production signing key is required for Play Store publishing. Configure ANDROID_KEYSTORE_BASE64 and related secrets."
+            exit 1
+          fi
           printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play-service-account.json"
           export PLAY_SERVICE_ACCOUNT_JSON="$RUNNER_TEMP/play-service-account.json"
           ./gradlew --no-daemon publishBundle

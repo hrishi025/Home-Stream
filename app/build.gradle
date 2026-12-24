@@ -65,3 +65,20 @@ android {
         defaultToAppBundles.set(true)
     }
 }
+
+// Require production signing for Play Store publishing
+afterEvaluate {
+    tasks.register('validateProductionSigning') {
+        doLast {
+            if (!releaseKeyPath) {
+                throw new GradleException("Production signing key is required for Play Store releases. " +
+                    "Set ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD.")
+            }
+        }
+    }
+    if (tasks.findByName('publishBundle')) {
+        tasks.named('publishBundle').configure {
+            dependsOn 'validateProductionSigning'
+        }
+    }
+}

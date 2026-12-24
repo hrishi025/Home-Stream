@@ -110,6 +110,10 @@ and passwords private; never commit them.
 To publish to Google Play Store, the workflow can automatically upload the
 Android App Bundle (AAB) to Play Console when a versioned release is created.
 
+**Important:** Play Store requires a production signing key. Debug signing is not
+allowed. Configure the four signing secrets listed above before enabling Play
+Store publishing.
+
 ### Play Console API setup
 
 1. Go to [Google Play Console](https://play.google.com/console) and open your app.
