@@ -7,12 +7,12 @@ def releaseKeyPath = System.getenv("ANDROID_KEYSTORE_PATH")
 
 android {
     namespace "com.homestream"
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.homestream"
         minSdk 26
-        targetSdk 35
+        targetSdk 36
         versionCode 3
         versionName "1.0.2"
     }

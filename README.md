@@ -157,7 +157,7 @@ Once the service account secret is configured, each versioned release push to
 ### Requirements
 
 - JDK 17
-- Android SDK Platform 35
+- Android SDK Platform 36
 
 Build, lint and run the available unit tests:
 
