@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy for HomeStream</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 0.5rem;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 2rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>Privacy Policy for HomeStream</h1>
+    <p><strong>Last updated:</strong> December 24, 2024</p>
+
+    <h2>Overview</h2>
+    <p>HomeStream is a local media server that allows you to stream media files from your Android device to DLNA-compatible devices (such as smart TVs, VLC, or other media players) on the same Wi-Fi network. This app does not collect, store, or transmit your personal data to any external server.</p>
+
+    <h2>Data Collection</h2>
+    <p>HomeStream does <strong>not</strong> collect any personal data. The app:</p>
+    <ul>
+        <li>Does not require account registration or login</li>
+        <li>Does not send data to any external servers</li>
+        <li>Does not use analytics or tracking services</li>
+        <li>Does not access or upload your media files</li>
+        <li>Does not collect location data</li>
+        <li>Does not collect device identifiers beyond what is necessary for local network communication</li>
+    </ul>
+
+    <h2>Local Network Access</h2>
+    <p>To function, HomeStream requires:</p>
+    <ul>
+        <li><strong>Network access:</strong> To communicate with DLNA-compatible devices on your local Wi-Fi network</li>
+        <li><strong>Wake lock:</strong> To keep the device awake while streaming</li>
+        <li><strong>Foreground service:</strong> To run the media server in the background</li>
+        <li><strong>Multicast lock:</strong> To send and receive SSDP (Simple Service Discovery Protocol) messages for device discovery</li>
+    </ul>
+    <p>These permissions are used only for local network communication and do not transmit data outside your local network.</p>
+
+    <h2>Media Files</h2>
+    <p>HomeStream does not access, upload, or modify your media files. The app only:</p>
+    <ul>
+        <li>Reads directory information from folders you explicitly select (via Android Storage Access Framework)</li>
+        <li>Serves selected files to DLNA clients on your local network when you tap "Go live"</li>
+        <li>Stops serving when you tap "Stop"</li>
+    </ul>
+    <p>Your media files remain on your device and are never transmitted to any external service.</p>
+
+    <h2>Third-Party Services</h2>
+    <p>HomeStream does not use any third-party services, including:</p>
+    <ul>
+        <li>No analytics (e.g., Google Analytics, Firebase)</li>
+        <li>No crash reporting</li>
+        <li>No advertising</li>
+        <li>No social media integration</li>
+    </ul>
+
+    <h2>Data Storage</h2>
+    <p>HomeStream does not store any data on external servers. The app stores only:</p>
+    <ul>
+        <li>Your selected folder preferences (stored locally on your device)</li>
+        <li>Server state (whether the server is running or stopped)</li>
+    </ul>
+    <p>This data is stored locally on your device and is not shared with any third party.</p>
+
+    <h2>Permissions</h2>
+    <p>HomeStream requests the following Android permissions:</p>
+    <table>
+        <tr>
+            <th>Permission</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td><code>INTERNET</code></td>
+            <td>Required for local network communication with DLNA devices</td>
+        </tr>
+        <tr>
+            <td><code>ACCESS_NETWORK_STATE</code></td>
+            <td>Required to check Wi-Fi connectivity</td>
+        </tr>
+        <tr>
+            <td><code>CHANGE_WIFI_MULTICAST_STATE</code></td>
+            <td>Required for SSDP device discovery on local network</td>
+        </tr>
+        <tr>
+            <td><code>FOREGROUND_SERVICE</code></td>
+td>
+            <td>Required to run the media server in the background</td>
+        </tr>
+        <tr>
+            <td><code>FOREGROUND_SERVICE_CONNECTED_DEVICE</code></td>
+            <td>Required for foreground service type declaration</td>
+        </tr>
+        <tr>
+            <td><code>POST_NOTIFICATIONS</code></td>
+            <td>Required to show notification when server is running</td>
+        </tr>
+        <tr>
+            <td><code>WAKE_LOCK</code></td>
+            <td>Required to keep device awake while streaming</td>
+        </tr>
+        <tr>
+            <td><code>REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</code></td>
+            <td>Required to request battery optimization exemption</td>
+        </tr>
+    </table>
+    <p>All permissions are used only for the app's core functionality and do not grant access to data outside your device.</p>
+
+    <h2>Children's Privacy</h2>
+    <p>HomeStream is not directed at children under 13 and does not knowingly collect any personal information from children.</p>
+
+    <h2>Data Retention</h2>
+    <p>Since HomeStream does not collect or transmit data, there is no data to retain. When you uninstall the app:</p>
+    <ul>
+        <li>All local preferences are deleted</li>
+        <li>No data remains on any external server</li>
+    </ul>
+
+    <h2>Security</h2>
+    <p>HomeStream uses standard Android security features:</p>
+    <ul>
+        <li>All network communication is over your local Wi-Fi network</li>
+        <li>The app does not expose any ports to the internet</li>
+        <li>DLNA devices can only connect when you explicitly enable the server</li>
+    </ul>
+
+    <h2>Changes to This Policy</h2>
+    <p>We may update this privacy policy from time to time to reflect changes in our practices. We will notify users of any material changes by:</p>
+    <ul>
+        <li>Updating the "Last updated" date</li>
+        <li>Noting the changes in the app's release notes</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>If you have questions about this privacy policy or HomeStream's data practices, please contact:</p>
+    <ul>
+        <li>Email: <a href="mailto:your-email@example.com">your-email@example.com</a> (replace with your email)</li>
+        <li>GitHub: <a href="https://github.com/hrishi025/Home-Stream/issues">https://github.com/hrishi025/Home-Stream/issues</a></li>
+    </ul>
+</body>
+</html>
